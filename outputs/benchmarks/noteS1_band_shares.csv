@@ -1,0 +1,5 @@
+DEM,25-40 m,40-60 m,60-100 m,100-200 m,200-400 m,windows
+"Muzaffarabad, ALOS PALSAR RTC DEM, 12.5 m grid",3.0,4.2,13.5,35.3,44.0,6
+"Neelum Valley, ALOS PALSAR RTC DEM, 12.5 m grid",1.9,6.5,18.6,35.9,37.0,230
+"Mount Rainier, 3DEP DEM, 10 m",13.2,13.2,18.1,25.8,29.8,210
+Mount Rainier lidar averaged to 30 m and resampled to 12.5 m,4.1,3.5,9.3,33.0,50.1,110
