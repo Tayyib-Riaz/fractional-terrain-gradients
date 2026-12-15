@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+# regenerated intermediate rasters and polygon rasterisations
+rep/*_stack.npz
+rep/*_v3.npz
+rep/*_polys.pkl
+v3/frac/frac_v3_rasters.npz
+# third-party data (see data/README.md)
+inv2/*
+inv3/*
+uploads/*
+!inv2/.gitkeep
+!inv3/.gitkeep
+!uploads/.gitkeep
