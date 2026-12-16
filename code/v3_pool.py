@@ -1,6 +1,6 @@
 import sys,numpy as np,pandas as pd; sys.path.insert(0,'code'); from v3_sum import load
 from scipy import stats
-R=0.2546
+R=0.28   # largest regional mean of the realised test/train cell ratio after buffering (outputs/realised_ratios.csv)
 def eff(D,t,a,b):
     x=D[(D.type==t)&(D.set==a)].set_index('run').auc; y=D[(D.type==t)&(D.set==b)].set_index('run').auc; i=x.index.intersection(y.index); d=(x.loc[i]-y.loc[i]).values; n=len(d)
     return d.mean(), d.std(ddof=1)*np.sqrt(1/n+R)

@@ -1,11 +1,11 @@
 import sys,numpy as np,pandas as pd,pickle,collections,os; sys.path.insert(0,'code'); from v3_sum import load
 from scipy import stats
-R=0.2546; f=lambda v:(f'{v:+.3f}').replace('-','−')
+R=0.28; f=lambda v:(f'{v:+.3f}').replace('-','−')
 NM={'RF':'Rockfall','Slide':'Slide','DF':'Debris flow','Spread':'Spread'}
 def eff(D,t,a,b='T9'):
     x=D[(D.type==t)&(D.set==a)].set_index('run').auc; y=D[(D.type==t)&(D.set==b)].set_index('run').auc; i=x.index.intersection(y.index); d=(x.loc[i]-y.loc[i]).values; n=len(d)
     se=d.std(ddof=1)*np.sqrt(1/n+R); return d.mean(),se,(2*stats.t.sf(abs(d.mean()/se),n-1) if se>0 else 1),(d>0).sum(),n
-out='outputs/figures/v3tab'; os.makedirs(out,exist_ok=True)
+out='outputs/tables'; os.makedirs(out,exist_ok=True)
 REG=[('mz12','Muzaffarabad','12.5'),('nv30','Neelum Valley','30'),('waR10','Mount Rainier','10'),('waT10','Thurston bluffs','10'),('dk','Denmark','30'),('wc','Wenchuan','30')]
 TAGS={'dk':['dkA','dkB','dkC','dkD']}
 # T1 data

@@ -29,6 +29,13 @@ All rasters are single-band GeoTIFFs in geographic coordinates (WGS84).
 | Wenchuan | DEM distributed with the inventory record | as distributed | `inv2/wc/Wenchuan, China/DEM/DEM_wenchuan_lat_lon.tif` |
 | Neelum Valley | ALOS PALSAR RTC 12.5 m (ASF DAAC), clipped to the district boundary; available from the corresponding author on reasonable request | district of Neelum | `inv3/nvdem/dem neelum/dem_neelum.tif` (with `.tfw`) |
 
+## Surrounding terrain for the boundary experiments
+
+Real terrain beyond the Muzaffarabad and Neelum DEMs comes from ALOS PALSAR RTC high-resolution terrain-corrected scenes
+(12.5 m `.dem.tif`, ASF DAAC; © JAXA/METI): AP_19104_FBD_F0670_RT1 for Muzaffarabad, and AP_02577_FBS_F0680_RT1,
+AP_05859_FBS_F0680_RT1, AP_07449_FBD_F0680_RT1, AP_08295_FBD_F0680_RT1 and AP_27156_FBS_F0680_RT1 for Neelum. Pass their
+paths to `run_all.sh` through the environment variables `ALOS_MZ` and `ALOS_NV`.
+
 The Washington and Denmark tiles used in the article were exported from Google Earth Engine at the native resolution of
 each product for the extents above. The eight-character prefixes are part of the file names used by the scripts; either
 keep them or change the names in `run_all.sh` and `code/rep_build_dk.py`.

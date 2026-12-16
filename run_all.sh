@@ -1,7 +1,7 @@
 #!/bin/bash
 # Pipeline for "Fractional Terrain Gradients for Representing Landslide-Relevant Topography".
 # Run from the repository root:  bash run_all.sh [stage]
-# Stages: verify | build | features | dev | external | robust | benchmarks | tables | figures | all
+# Stages: verify | build | features | dev | external | robust | benchmarks | stability | tables | figures | all
 # "tables" and the result figures (Figs 5-9) need only the result files in rep/ (minutes).
 # Everything else needs the input data: Muzaffarabad is included (v3/); the external inventories
 # and DEMs must be downloaded first (see data/README.md). A full run takes roughly 15-20 h on
@@ -72,12 +72,28 @@ if [[ $S == benchmarks || $S == all ]]; then # fixed-scale and kernel-shape benc
   done
   run python3 code/noteS1_spectral_bands.py # Note S1 (needs the Neelum DEM and the Rainier 3DEP tile)
 fi
+if [[ $S == stability || $S == all ]]; then  # order profiles, boundary experiments, remaining robustness rows (Sections 3.6-3.7, 4.5-4.7)
+  run python3 code/realised_ratios.py       # realised test/train ratios after buffering -> outputs/realised_ratios.csv
+  for a in $EXT; do IFS=: read r tags types cap <<< "$a"
+    run NONEST=1 EXTRASETS=code/config/alpha_sets_ext.json SUF=_alpha python3 code/rep_v4.py $r $tags $types $cap 150 rf; done
+  run python3 code/boundary_feats.py "$ALOS_MZ" 1000 2000 4000 6000   # ALOS_MZ: ALOS PALSAR RTC scene covering Muzaffarabad (data/README.md)
+  for m in 1000 2000 4000 6000; do run python3 code/rep_cv.py mz12b$m mz12b$m RF,DF,Slide 50 150 code/config/alpha_sets_dev.json; mv rep/cv_mz12b${m}_alpha_sets_dev.csv rep/cv_mz12b${m}_alpha_sets.csv; done
+  run python3 code/boundary_feats_nv.py rep $ALOS_NV                  # ALOS_NV: scenes covering Neelum, separated by spaces
+  run NONEST=1 EXTRASETS=code/config/alpha_sets_ext.json SUF=_bnd python3 code/rep_v4.py nv30b8 nv30b8 RF,DF,Slide 20 150 rf
+  run NONEST=1 SUF=_bnd python3 code/rep_v4.py nv30b4 nv30b4 RF,DF,Slide 20 150 rf
+  run python3 code/extra_tags.py
+  run NONEST=1 EXTRASETS=code/config/pad_sets_rainier.json SUF=_pad python3 code/rep_v4.py waR10 waR10 RF,Slide 20 150 rf
+  run python3 code/rep_v3.py waT10d waT10d DF 20 150 rf fixed; run python3 code/rep_v4.py waT10d waT10d DF 20 150 rf
+  run python3 code/rep_v3.py wcf wcf Slide,DF 5 150 rf fixed
+  run python3 code/coherence_analysis.py    # gradient coherence at matched slope (Note S3)
+fi
 if [[ $S == tables || $S == all ]]; then     # from the result files in rep/
   run python3 code/v3_pool.py; run python3 code/v4_pool.py; run python3 code/v4_tables.py; run python3 code/v3_robust.py
-  run python3 code/dev_scale_select.py; run python3 code/fixed_scale_analysis.py; run python3 code/kernel_analysis.py; run python3 code/supp_tables_S9_S11.py
+  run python3 code/dev_scale_select.py; run python3 code/fixed_scale_analysis.py; run python3 code/kernel_analysis.py; run python3 code/transfer_contrast.py; run python3 code/transfer_contrast_fdr.py; run python3 code/supp_tables_S9_S11.py
+  run python3 code/alpha_profiles.py; run python3 code/boundary_summary_mz.py; run python3 code/boundary_summary_nv.py
   if ls rep/*_stack.npz >/dev/null 2>&1; then run python3 code/v3_tables.py; else echo "skipping v3_tables.py (Table 1 needs the terrain stacks; run the build stage first)"; fi
 fi
 if [[ $S == figures || $S == all ]]; then
-  run python3 code/s74_v4figs.py; run python3 code/fig7_gain_vs_baseline.py   # Figs 5-9, from the result files
-  if ls rep/*_stack.npz >/dev/null 2>&1; then run python3 code/s72_family_verif.py; run python3 code/s76_map.py; run python3 code/s81_real.py; run python3 code/s82_fig3.py; run python3 code/s73_folds.py; else echo "skipping Figs 1-4 and S1 (they need the terrain stacks; run the build and features stages first)"; fi
+  run python3 code/s74_v4figs.py; run python3 code/figS2_gain_vs_baseline.py; run python3 code/fig10_order_stability.py; run python3 code/fig11_tuning_benefit.py; run python3 code/fig7_coherence.py   # Figs 5-11 and S2, from the result files
+  if ls rep/*_stack.npz >/dev/null 2>&1; then run python3 code/s72_family_verif.py; run python3 code/s76_map.py; run python3 code/s81_real.py; run python3 code/fig2_stage4_strip.py outputs/figures/Fig2_workflow.png outputs/figures/Fig2_workflow.png; run python3 code/s82_fig3.py; run python3 code/s73_folds.py; else echo "skipping Figs 1-4 and S1 (they need the terrain stacks; run the build and features stages first)"; fi
 fi

@@ -35,7 +35,7 @@ for t in ('RF','Slide','DF'): rows.append(['Pooled external, added to T9',NM[t],
 for t in ('RF','Slide','DF'): rows.append(['Pooled external, G₀.₆ minus attribute',NM[t],'–','–']+[ci(g('G0.6 minus '+c,t)) for c in C])
 md('TS10',['Region','Type','Matched σ, m (r with G₀.₆)','G₀.₆','Matched Gaussian','Tempered, ℓ = 4 km','Tempered, ℓ = 1 km','Tempered, ℓ = 250 m'],rows)
 # S11 top-20% capture
-R=0.2546; rows=[]
+R=0.28; rows=[]
 def effc(D,t,a,b='T9'):
     x=D[(D.type==t)&(D.set==a)].set_index('run').cap20; y=D[(D.type==t)&(D.set==b)].set_index('run').cap20; i=x.index.intersection(y.index); d=(x.loc[i]-y.loc[i]).values; n=len(d)
     se=d.std(ddof=1)*np.sqrt(1/n+R); p=2*stats.t.sf(abs(d.mean()/se),n-1) if se>0 else 1.0; return d.mean(),se,p

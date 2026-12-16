@@ -1,6 +1,6 @@
 import pandas as pd,numpy as np,glob,sys
 from scipy import stats
-R=0.2546
+R=0.28   # largest regional mean of the realised test/train cell ratio after buffering (outputs/realised_ratios.csv)
 def load(name,model='rf',fixed=False):
     fs=sorted(glob.glob(f'rep/v3_{name}_{model}{"_fixed" if fixed else ""}*.csv')); fs=[f for f in fs if (('_fixed' in f)==fixed)]
     return pd.concat([pd.read_csv(f) for f in fs]) if fs else None

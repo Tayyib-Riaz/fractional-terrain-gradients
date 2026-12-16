@@ -58,7 +58,7 @@ rows=[]; t0=time.time()
 R0=int(os.environ.get('REP0','0'))
 for rep in range(R0,R0+int(os.environ.get('NREP','2'))):
     rng0=np.random.default_rng(500+rep); ub=np.unique(BLK[M]); rng0.shuffle(ub); fold={b:i%5 for i,b in enumerate(ub)}
-    for f in range(int(os.environ.get('NFOLD','5'))):
+    for f in range(int(os.environ.get('FOLD0','0')),int(os.environ.get('FOLD0','0'))+int(os.environ.get('NFOLD','5'))):
         run=rep*5+f; tb=np.array([b for b,i in fold.items() if i==f]); te_g={g for g,b in zip(gid,gblk) if b in set(tb.tolist())}; rng=np.random.default_rng(20000+run)
         tbm=np.isin(BLK,tb)&M; allowed=M&~dilate(tbm)
         p_=np.flatnonzero(tbm&~lab_any); neg_te=rng.choice(p_,min(50000,len(p_)),replace=False); neg_tr_pool=np.flatnonzero(allowed&~lab_any); nbg=len(p_)

@@ -2,7 +2,7 @@
 
 Code, development data and cross-validation outputs for the article
 
-> Riaz, M. T., Peng, M., Rehman, A., & Rehman, H. *Fractional Terrain Gradients for Representing Landslide-Relevant Topography* (manuscript; the full citation will be added on publication).
+> Riaz, M. T., Peng, M., Basharat, M., Rehman, A., & Rehman, H. *Fractional Terrain Gradients for Representing Landslide-Relevant Topography* (manuscript; the full citation will be added on publication).
 
 The repository contains
 
@@ -31,7 +31,8 @@ The inventories and DEMs of the other five regions are third-party data and are 
 
 Python 3.10 or later with the packages in `requirements.txt` (numpy, scipy, pandas, scikit-learn, matplotlib, Pillow).
 No GIS libraries are needed: shapefiles are read by `code/shp.py`, GeoTIFFs by Pillow and UTM conversion by `code/rio.py`.
-The published results were obtained with scikit-learn 1.9.1 on two CPU cores and 7 GB of memory.
+The published results were obtained with scikit-learn 1.9.1 on two CPU cores and 7 GB of memory. Corrected standard errors use a
+test/train ratio of 0.28, the largest regional mean of the realised ratio after buffering (`outputs/realised_ratios.csv`).
 
     pip install -r requirements.txt
 
@@ -40,7 +41,7 @@ The published results were obtained with scikit-learn 1.9.1 on two CPU cores and
 Run from the repository root.
 
     bash run_all.sh tables      # pooled estimates and tables from the included outputs (minutes)
-    bash run_all.sh figures     # result figures (Figs 5-9) from the included outputs
+    bash run_all.sh figures     # result figures (Figs 5-11, S2) from the included outputs
     bash run_all.sh verify      # numerical verification of the operators
 
 These three stages need nothing beyond this repository. The Muzaffarabad analyses can also be rerun from the included
@@ -52,7 +53,8 @@ data (`rep_build_mz.py`, `add_feats.py mz12 dev`, `add_bench.py mz12`, then the 
 Stages: `verify` → `build` (terrain stacks) → `features` (fractional and conventional attributes) → `dev` (development
 profile and selection of the order in Muzaffarabad) → `external` (fixed order in all regions; families tuned inside the
 training folds; gradient boosting) → `robust` (resolution, landslide-independent domains, boundary treatment) →
-`benchmarks` (fixed conventional scales; kernel shape) → `tables` → `figures`.
+`benchmarks` (fixed conventional scales; kernel shape) → `stability` (order profiles in every region; real-terrain boundary
+experiments; remaining robustness rows; gradient coherence) → `tables` → `figures`.
 
 Random seeds are fixed in the scripts. Rerunning a stage reproduces the included outputs to within floating-point
 rounding (differences in AUC of at most about 1e-6).
@@ -62,12 +64,12 @@ rounding (differences in AUC of at most about 1e-6).
 | Item in the article | Script | Inputs |
 |---|---|---|
 | Fig. 1, study regions | `s76_map.py` | terrain stacks, `inputs_basemap/`, `rep/dk_tiles.json` |
-| Fig. 2, workflow | `s81_real.py` | terrain stacks, `rep/cv_mz12_dev.csv`, `rep/v4_pool.csv`, `outputs/verify_ops.json` |
+| Fig. 2, workflow | `s81_real.py`, `fig2_stage4_strip.py` | terrain stacks, `rep/cv_mz12_dev.csv`, `rep/v4_pool.csv`, `outputs/verify_ops.json` |
 | Fig. 3, the fractional gradient as a terrain attribute | `s82_fig3.py` | Muzaffarabad terrain stack and attributes |
 | Fig. 4, verification | `verify_ops.py`, `s72_family_verif.py` | `outputs/verify_ops.json` |
 | Fig. 5, development profile | `s74_v4figs.py` | `rep/cv_mz12_dev.csv`, `rep/cv_mz12_mem.csv` |
 | Fig. 6, fixed order by region | `s74_v4figs.py` | `rep/v3_<region>_rf_r*.csv` |
-| Fig. 7, gain against baseline | `fig7_gain_vs_baseline.py` | `rep/v3_<region>_rf_r*.csv` |
+| Fig. S2, gain against baseline | `figS2_gain_vs_baseline.py` | `rep/v3_<region>_rf_r*.csv` |
 | Fig. 8, conventional multiscale attributes | `s74_v4figs.py` | `rep/v3_*`, `rep/v4_<region>_rf_r*.csv` |
 | Fig. 9, robustness | `s74_v4figs.py` | `rep/v3_<tag>_rf_fixed*.csv`, `rep/v3_<region>_gbm.csv` |
 | Fig. S1, cross-validation folds | `s73_folds.py` | terrain stacks |
@@ -78,6 +80,11 @@ rounding (differences in AUC of at most about 1e-6).
 | Fixed conventional scales (Table S9) | `dev_scale_select.py`, `fixed_scale_analysis.py`, `supp_tables_S9_S11.py` | `rep/v4_mz12_rf_fixed_devscale.csv`, `rep/v4_<region>_rf_fixed_fixscale.csv` |
 | Kernel shape (Table S10) | `kernel_feats.py`, `kernel_analysis.py`, `supp_tables_S9_S11.py` | `rep/v4_<region>_rf_fixed_kernel.csv`, `outputs/benchmarks/kernel_match.jsonl` |
 | Top-20% capture (Table S11) | `supp_tables_S9_S11.py` | `rep/v3_<region>_rf_r*.csv` |
+| Fig. 10, order profiles and boundary experiment (Tables S8, S12) | `boundary_feats.py`, `boundary_feats_nv.py`, `alpha_profiles.py`, `boundary_summary_mz.py`, `boundary_summary_nv.py`, `fig10_order_stability.py` | `rep/v4_<region>_rf_fixed_alpha.csv`, `rep/cv_mz12b<margin>_alpha_sets.csv`, `rep/v4_nv30b<km>_rf_fixed_bnd.csv` |
+| Fig. 11, benefit of tuning and paired contrast (Table S13) | `transfer_contrast.py`, `transfer_contrast_fdr.py`, `fig11_tuning_benefit.py` | `rep/v4_<region>_rf_r*.csv`, `rep/v4_<region>_rf_fixed_fixscale.csv` |
+| Rainier boundary treatments (Table S3), Thurston without earthflows (Table S5), Wenchuan whole-DEM domain (Table S7) | `extra_tags.py` | `rep/v4_waR10_rf_fixed_pad.csv`, `rep/v3_waT10d_rf_fixed.csv`, `rep/v4_waT10d_rf.csv`, `rep/v3_wcf_rf_fixed.csv` |
+| Gradient coherence at matched slope (Fig. 7, Note S3, Table S14) | `coherence_analysis.py`, `fig7_coherence.py` | terrain stacks |
+| Realised test/train ratios (Section 3.5) | `realised_ratios.py` | terrain stacks; `outputs/realised_ratios.csv` |
 | Note S1, slope variance by wavelength band | `noteS1_spectral_bands.py` | Muzaffarabad, Neelum and Rainier DEMs |
 
 Region codes: `mz12`/`mz30` Muzaffarabad, `nv30` Neelum Valley, `waR` Mount Rainier, `waT` Thurston bluffs, `dk` Denmark
@@ -86,12 +93,6 @@ Feature sets: `T9` nine terrain factors; `T7` without slope and curvature; `G*` 
 `G1` the same operator at α = 1; `FRAC`, `SSLOPE`, `RELIEF`, `TPI` families tuned inside the training folds; `C3` the three
 selected conventional attributes together; `SS50`, `RL50`, `TPI50` conventional attributes at the fixed 50 m scale;
 `Gmatch` matched Gaussian-smoothed slope; `T250`, `T1000`, `T4000` tempered gradient with the tail cut beyond that length (m).
-
-## Coverage
-
-The scripts cover the main text and Tables S1–S7 and S9–S11, Note S1 and Figure S1 of the supplement. The exploratory
-analyses of Notes S2–S4 (with Figure S2 and Table S8), the Neelum and Rainier boundary-treatment rows of Table S3 and the
-full-DEM Wenchuan domain of Table S7 are not part of this pipeline.
 
 ## Data sources
 

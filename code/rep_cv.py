@@ -58,10 +58,13 @@ def sample(trp,allowed,rng):
     pos=np.concatenate(pos); wp=np.concatenate(wp); return pos,wp/wp.sum()*len(pos)
 def wauc(y,s,w): return roc_auc_score(y,s,sample_weight=np.where(y==1,w/w[y==1].sum(),w/w[y==0].sum()))
 rows=[]; t0=time.time()
+RUNS=[int(x) for x in os.environ.get('RUNS','0,1,2,3,4,5,6,7,8,9').split(',')]; SUF=os.environ.get('SUF','')
 for rep in range(2):
     rng0=np.random.default_rng(500+rep); ub=np.unique(BLK[M]); rng0.shuffle(ub); fold={b:i%5 for i,b in enumerate(ub)}
     for f in range(5):
-        run=rep*5+f; tb=np.array([b for b,i in fold.items() if i==f]); te_g={g for g,b in zip(gid,gblk) if b in set(tb.tolist())}; rng=np.random.default_rng(20000+run)
+        run=rep*5+f
+        if run not in RUNS: continue
+        tb=np.array([b for b,i in fold.items() if i==f]); te_g={g for g,b in zip(gid,gblk) if b in set(tb.tolist())}; rng=np.random.default_rng(20000+run)
         tbm=np.isin(BLK,tb)&M; allowed=M&~dilate(tbm)
         p_=np.flatnonzero(tbm&~lab_any); neg_te=rng.choice(p_,min(50000,len(p_)),replace=False); neg_tr_pool=np.flatnonzero(allowed&~lab_any); nbg=len(p_)
         for t in TY:
@@ -76,5 +79,5 @@ for rep in range(2):
                 sp=m.predict_proba(mat(fac,cp))[:,1]; sn=m.predict_proba(mat(fac,neg_te))[:,1]; auc=wauc(yy,np.r_[sp,sn],ww)
                 vals=np.r_[sn,sp]; wq=np.r_[np.full(len(sn),nbg/len(sn)),np.ones(len(sp))]; o=np.argsort(vals); cw=np.cumsum(wq[o])/wq.sum(); q20=vals[o][min(np.searchsorted(cw,0.8),len(vals)-1)]
                 rows.append(dict(region=name,run=run,type=t,set=sname,auc=auc,cap20=(wc*(sp>=q20)).sum()/wc.sum(),n_test=len(tep),n_train=len(trp),n_pos=len(pos)))
-        print(name,'run',run,'%.0fs'%(time.time()-t0),flush=True); pd.DataFrame(rows).to_csv(f'rep/cv_{name}.csv' if MODE=='v2' else f'rep/cv_{name}_{os.path.basename(MODE).split(".")[0]}.csv',index=False)
+        print(name,'run',run,'%.0fs'%(time.time()-t0),flush=True); pd.DataFrame(rows).to_csv(f'rep/cv_{name}.csv' if MODE=='v2' else f'rep/cv_{name}_{os.path.basename(MODE).split(".")[0]}{SUF}.csv',index=False)
 print('done',name)

@@ -1,6 +1,6 @@
 import sys,numpy as np,pandas as pd,os; sys.path.insert(0,'code'); from v3_sum import load
 from scipy import stats
-R=0.2546; f=lambda v:(f'{v:+.3f}').replace('-','−')
+R=0.28; f=lambda v:(f'{v:+.3f}').replace('-','−')
 NM={'RF':'Rockfall','Slide':'Slide','DF':'Debris flow','Spread':'Spread'}
 def eff(D,t,a,b='T9'):
     x=D[(D.type==t)&(D.set==a)].set_index('run').auc; y=D[(D.type==t)&(D.set==b)].set_index('run').auc; i=x.index.intersection(y.index); d=(x.loc[i]-y.loc[i]).values; n=len(d)
