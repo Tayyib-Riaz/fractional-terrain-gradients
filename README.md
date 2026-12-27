@@ -44,6 +44,7 @@ are in `rep/` and their summaries and figures in `outputs/characterization/`.
 | `code/src_cv.py`, `code/src_summary.py` | Main comparison for the source area (upper 30% of each polygon by elevation) and the lower 30% | `rep/src_*.csv`, `source_areas.csv` |
 | `code/scale_cv.py`, `code/scale_profiles.py` | Scale-response profiles of the conventional attributes and the order profile on the same evaluations | `rep/scl_*.csv`, `scale_profiles.csv`, `scale_summary.json` |
 | `code/blk_cv.py` | Main comparison with 4 km blocks and a 500 m buffer | `rep/blk_*.csv`, `block_sensitivity.csv` |
+| `code/fig_workflow.py` | Workflow diagram of the study (supplementary figure) | `Fig_workflow.png` |
 
 ## Figures of the article
 
