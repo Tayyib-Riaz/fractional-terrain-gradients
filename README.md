@@ -1,8 +1,8 @@
-# Fractional terrain gradients for landslide-relevant topography
+# Fractional gradients of digital elevation models: local slope and nonlocal hillslope geometry
 
 Code, development data and cross-validation outputs for the article
 
-> Riaz, M. T., Peng, M., Basharat, M., Rehman, A., & Rehman, H. *Fractional Terrain Gradients for Representing Landslide-Relevant Topography* (manuscript; the full citation will be added on publication).
+> Riaz, M. T., Peng, M., Basharat, M., Rehman, A., & Rehman, H. *Fractional gradients unify local slope and nonlocal hillslope geometry in landslide-prone landscapes* (manuscript; the full citation will be added on publication).
 
 The repository contains
 
@@ -27,6 +27,40 @@ The inventories and DEMs of the other five regions are third-party data and are 
 | `inv2/`, `inv3/`, `uploads/` | Empty; the external inventories and DEMs go here (see `data/README.md`) |
 | `run_all.sh` | Staged pipeline |
 
+## Terrain characterization analyses
+
+These scripts produce the analyses of what the attribute represents and of its parameter sensitivity. Their fold results
+are in `rep/` and their summaries and figures in `outputs/characterization/`.
+
+| Script | Analysis | Output |
+|---|---|---|
+| `code/synthetic_terrain.py`, `code/fig_synthetic.py` | Response to hillslope length, shape, crest proximity and wavelength at identical local slope | `synthetic_terrain.csv`, `Fig_synthetic_terrain.png` |
+| `code/spectra_scale.py`, `code/fig_spectra.py` | Energy of slope and of the fractional gradient over terrain wavelengths; characteristic wavelengths | `spectra_scale.csv`, `Fig_spectra.png` |
+| `code/sc_feats.py` | Exact decomposition of the tempered gradient into neighbourhood steepness S and directional coherence C | terrain stacks (`rep/*_sc.npz`, not distributed) |
+| `code/sc_cv.py`, `code/sc_summary.py`, `code/fig_components.py` | S, C, both and their product added to the nine terrain attributes | `rep/sc_*.csv`, `steepness_coherence.csv`, `Fig_components.png` |
+| `code/sc_matched.py` | S and C on landslide cells against background cells of the same slope class | `sc_matched_slope.csv` |
+| `code/overlap.py` | Share of the attribute reproduced by conventional multiscale attributes | `overlap_conventional.csv` |
+| `code/boundary_error.py` | Error from boundary extrapolation by distance from the DEM edge (Muzaffarabad) | `boundary_error_by_distance.csv` |
+| `code/src_cv.py`, `code/src_summary.py` | Main comparison for the source area (upper 30% of each polygon by elevation) and the lower 30% | `rep/src_*.csv`, `source_areas.csv` |
+| `code/scale_cv.py`, `code/scale_profiles.py` | Scale-response profiles of the conventional attributes and the order profile on the same evaluations | `rep/scl_*.csv`, `scale_profiles.csv`, `scale_summary.json` |
+| `code/blk_cv.py` | Main comparison with 4 km blocks and a 500 m buffer | `rep/blk_*.csv`, `block_sensitivity.csv` |
+
+## Figures of the article
+
+| Article figure | Script | File in `outputs/` |
+|---|---|---|
+| Figure 1 (study regions) | `code/s76_map.py` | needs the external inventories |
+| Figure 2 (attribute illustration) | `code/s82_fig2.py` | `figures/` |
+| Figure 3 (numerical verification) | `code/s72_family_verif.py` | `figures/Fig3_verification.*` |
+| Figure 4 (synthetic surfaces) | `code/fig_synthetic.py` | `characterization/Fig_synthetic_terrain.png` |
+| Figure 5 (coherence at matched slope) | `code/fig5_coherence.py` | `figures/Fig5_coherence.*` |
+| Figure 6 (external gains) | `code/s74_v4figs.py` | `figures/Fig4_forest.*` |
+| Figure 7 (conventional attributes) | `code/s74_v4figs.py` | `figures/Fig6_benchmark.*` |
+| Figure 8 (steepness and coherence) | `code/fig_components.py` | `characterization/Fig_components.png` |
+| Figure 9 (order sensitivity) | `code/fig8_order_sensitivity.py` | `figures/Fig8_order_sensitivity.*` |
+
+Output file names keep the numbers under which the scripts were written; the table above gives the figure numbers of the article.
+
 ## Requirements
 
 Python 3.10 or later with the packages in `requirements.txt` (numpy, scipy, pandas, scikit-learn, matplotlib, Pillow).
@@ -41,7 +75,7 @@ test/train ratio of 0.28, the largest regional mean of the realised ratio after 
 Run from the repository root.
 
     bash run_all.sh tables      # pooled estimates and tables from the included outputs (minutes)
-    bash run_all.sh figures     # result figures (Figs 5-11, S2) from the included outputs
+    bash run_all.sh figures     # result figures (Figs 4-8, S2, S4, S5) from the included outputs
     bash run_all.sh verify      # numerical verification of the operators
 
 These three stages need nothing beyond this repository. The Muzaffarabad analyses can also be rerun from the included
@@ -64,14 +98,14 @@ rounding (differences in AUC of at most about 1e-6).
 | Item in the article | Script | Inputs |
 |---|---|---|
 | Fig. 1, study regions | `s76_map.py` | terrain stacks, `inputs_basemap/`, `rep/dk_tiles.json` |
-| Fig. 2, workflow | `s81_real.py`, `fig2_stage4_strip.py` | terrain stacks, `rep/cv_mz12_dev.csv`, `rep/v4_pool.csv`, `outputs/verify_ops.json` |
-| Fig. 3, the fractional gradient as a terrain attribute | `s82_fig3.py` | Muzaffarabad terrain stack and attributes |
-| Fig. 4, verification | `verify_ops.py`, `s72_family_verif.py` | `outputs/verify_ops.json` |
-| Fig. 5, development profile | `s74_v4figs.py` | `rep/cv_mz12_dev.csv`, `rep/cv_mz12_mem.csv` |
-| Fig. 6, fixed order by region | `s74_v4figs.py` | `rep/v3_<region>_rf_r*.csv` |
+| Fig. S3, workflow | `s81_real.py`, `figS3_workflow_strip.py` | terrain stacks, `rep/cv_mz12_dev.csv`, `rep/v4_pool.csv`, `outputs/verify_ops.json` |
+| Fig. 2, the fractional gradient as a terrain attribute | `s82_fig2.py` | Muzaffarabad terrain stack and attributes |
+| Fig. 3, verification | `verify_ops.py`, `s72_family_verif.py` | `outputs/verify_ops.json` |
+| Fig. S4, development profile | `s74_v4figs.py` | `rep/cv_mz12_dev.csv`, `rep/cv_mz12_mem.csv` |
+| Fig. 4, fixed order by region | `s74_v4figs.py` | `rep/v3_<region>_rf_r*.csv` |
 | Fig. S2, gain against baseline | `figS2_gain_vs_baseline.py` | `rep/v3_<region>_rf_r*.csv` |
-| Fig. 8, conventional multiscale attributes | `s74_v4figs.py` | `rep/v3_*`, `rep/v4_<region>_rf_r*.csv` |
-| Fig. 9, robustness | `s74_v4figs.py` | `rep/v3_<tag>_rf_fixed*.csv`, `rep/v3_<region>_gbm.csv` |
+| Fig. 6, conventional multiscale attributes | `s74_v4figs.py` | `rep/v3_*`, `rep/v4_<region>_rf_r*.csv` |
+| Fig. 7, robustness | `s74_v4figs.py` | `rep/v3_<tag>_rf_fixed*.csv`, `rep/v3_<region>_gbm.csv` |
 | Fig. S1, cross-validation folds | `s73_folds.py` | terrain stacks |
 | Table 1, inventories and DEMs | `v3_tables.py` | terrain stacks |
 | Development, per-region and pooled tables | `v3_tables.py`, `v3_pool.py`, `v4_pool.py` | `rep/cv_mz12_*.csv`, `rep/v3_*`, `rep/v4_*` |
@@ -80,10 +114,10 @@ rounding (differences in AUC of at most about 1e-6).
 | Fixed conventional scales (Table S9) | `dev_scale_select.py`, `fixed_scale_analysis.py`, `supp_tables_S9_S11.py` | `rep/v4_mz12_rf_fixed_devscale.csv`, `rep/v4_<region>_rf_fixed_fixscale.csv` |
 | Kernel shape (Table S10) | `kernel_feats.py`, `kernel_analysis.py`, `supp_tables_S9_S11.py` | `rep/v4_<region>_rf_fixed_kernel.csv`, `outputs/benchmarks/kernel_match.jsonl` |
 | Top-20% capture (Table S11) | `supp_tables_S9_S11.py` | `rep/v3_<region>_rf_r*.csv` |
-| Fig. 10, order profiles and boundary experiment (Tables S8, S12) | `boundary_feats.py`, `boundary_feats_nv.py`, `alpha_profiles.py`, `boundary_summary_mz.py`, `boundary_summary_nv.py`, `fig10_order_stability.py` | `rep/v4_<region>_rf_fixed_alpha.csv`, `rep/cv_mz12b<margin>_alpha_sets.csv`, `rep/v4_nv30b<km>_rf_fixed_bnd.csv` |
-| Fig. 11, benefit of tuning and paired contrast (Table S13) | `transfer_contrast.py`, `transfer_contrast_fdr.py`, `fig11_tuning_benefit.py` | `rep/v4_<region>_rf_r*.csv`, `rep/v4_<region>_rf_fixed_fixscale.csv` |
+| Fig. 8, order profiles and boundary experiment (Tables S8, S12) | `boundary_feats.py`, `boundary_feats_nv.py`, `alpha_profiles.py`, `boundary_summary_mz.py`, `boundary_summary_nv.py`, `fig8_order_sensitivity.py` | `rep/v4_<region>_rf_fixed_alpha.csv`, `rep/cv_mz12b<margin>_alpha_sets.csv`, `rep/v4_nv30b<km>_rf_fixed_bnd.csv` |
+| Fig. S5, benefit of tuning and paired contrast (Table S13) | `transfer_contrast.py`, `transfer_contrast_fdr.py`, `figS5_tuning_benefit.py` | `rep/v4_<region>_rf_r*.csv`, `rep/v4_<region>_rf_fixed_fixscale.csv` |
 | Rainier boundary treatments (Table S3), Thurston without earthflows (Table S5), Wenchuan whole-DEM domain (Table S7) | `extra_tags.py` | `rep/v4_waR10_rf_fixed_pad.csv`, `rep/v3_waT10d_rf_fixed.csv`, `rep/v4_waT10d_rf.csv`, `rep/v3_wcf_rf_fixed.csv` |
-| Gradient coherence at matched slope (Fig. 7, Note S3, Table S14) | `coherence_analysis.py`, `fig7_coherence.py` | terrain stacks |
+| Gradient coherence at matched slope (Fig. 5, Note S3, Table S14) | `coherence_analysis.py`, `fig5_coherence.py` | terrain stacks |
 | Realised test/train ratios (Section 3.5) | `realised_ratios.py` | terrain stacks; `outputs/realised_ratios.csv` |
 | Note S1, slope variance by wavelength band | `noteS1_spectral_bands.py` | Muzaffarabad, Neelum and Rainier DEMs |
 
