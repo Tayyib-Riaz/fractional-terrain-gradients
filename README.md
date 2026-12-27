@@ -1,8 +1,8 @@
-# Fractional gradients of digital elevation models: local slope and nonlocal hillslope geometry
+# Fractional gradients unify local slope and nonlocal hillslope geometry in landslide-prone landscapes
 
 Code, development data and cross-validation outputs for the article
 
-> Riaz, M. T., Peng, M., Basharat, M., Rehman, A., & Rehman, H. *Fractional gradients unify local slope and nonlocal hillslope geometry in landslide-prone landscapes* (manuscript; the full citation will be added on publication).
+> *Fractional gradients unify local slope and nonlocal hillslope geometry in landslide-prone landscapes* (manuscript; the full citation will be added on publication).
 
 The repository contains
 
